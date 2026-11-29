@@ -62,6 +62,13 @@ export const NAV_SECTIONS: NavSection[] = [
         moduleTag: 'M7+',
       },
       {
+        id: 'mv-copilote',
+        title: 'Copilote document',
+        short: 'PDF à la voix · zoom et défilement',
+        href: '/modules/copilote',
+        moduleTag: 'M7+',
+      },
+      {
         id: 'mv-profil-camion',
         title: 'Profil camion / remorque',
         short: 'Trek · gabarit · routes autorisées / restreintes',
