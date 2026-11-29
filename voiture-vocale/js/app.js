@@ -7,6 +7,10 @@
   var state = V.session.load();
   var engine = null;
   var drawing = false;
+  var lastHeard = "";
+  var lastHeardAt = 0;
+  var lastAction = "";
+  var lastActionAt = 0;
   var resumed = !!(state.lastText || state.profil.prenom || state.signature || state.outbox.length);
 
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
@@ -26,6 +30,20 @@
       eco: state.eco,
       onend: function () { robot.classList.remove("talking"); }
     });
+  }
+  function enqueue(raw) {
+    var text = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!text) return;
+    var cmd = V.parse(text);
+    if (cmd.type === "empty") return;
+    var now = Date.now();
+    if (text === lastHeard && now - lastHeardAt < 900) return;
+    if (cmd.type === lastAction && now - lastActionAt < 1600) return;
+    lastHeard = text;
+    lastHeardAt = now;
+    lastAction = cmd.type;
+    lastActionAt = now;
+    handle(text);
   }
   function applyEco() {
     document.body.classList.toggle("eco", !!state.eco);
@@ -257,7 +275,7 @@
     if (cmd.type === "internet") { showInternet(cmd.address); say("Fenêtre ouverte. Elle reste sur ton écran."); return; }
     if (cmd.type === "signature") { showSignature(); say("Trace ta signature une fois. Je la garderai."); return; }
     if (cmd.type === "sign") {
-      if (!state.signature) { showSignature(); say("Il me manque ta signature. Trace-la, je m'en occupe ensuite."); return; }
+      if (!state.signature) { showSignature(); say("Signature."); return; }
       showDoc(true);
       say("C'est signé.");
       return;
@@ -316,7 +334,11 @@
 
   function startListen() {
     engine = V.speech.listen({
-      onresult: handle,
+      onresult: enqueue,
+      ready: function (text) {
+        var cmd = V.parse(text);
+        return cmd.type !== "empty" && cmd.type !== "copy";
+      },
       onmissing: function () {
         listenEl.textContent = "Ce navigateur n'écoute pas";
         say("Je parle, mais ce navigateur n'écoute pas. Ouvre le dossier dans Chrome ou Edge.");
@@ -331,13 +353,7 @@
         }
         listenEl.textContent = "J'écoute";
       },
-      onend: function () {
-        if (!engine || state.eco) return;
-        listenEl.textContent = "J'écoute";
-        window.setTimeout(function () {
-          try { engine.start(); } catch (e) { /* déjà démarré */ }
-        }, 300);
-      }
+      onend: function () { listenEl.textContent = "J'écoute"; }
     });
     V.speech.openMic(function (level) {
       robot.style.setProperty("--level", String(level));

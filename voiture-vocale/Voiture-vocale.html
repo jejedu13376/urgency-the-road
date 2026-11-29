@@ -38,15 +38,15 @@ header, footer, #start, .stage, button { pointer-events: auto; }
     radial-gradient(circle, rgba(180,230,255,.35) 0 1px, transparent 1.5px) 20px 40px / 120px 140px;
   animation: drift 36s linear infinite;
 }
-.holo { width: min(92vw, 720px); animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(80,200,255,.45)); }
+.holo { width: min(88vw, 640px); animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 22px rgba(255, 70, 50, .35)) drop-shadow(0 0 28px rgba(255, 196, 60, .35)); }
 .face { width: 100%; height: auto; }
-.eye { transform-origin: center; animation: blink 4.8s infinite; }
-.mouth { transform-origin: center; transform-box: fill-box; transform: scaleY(calc(0.55 + var(--level, 0) * 1.8)); }
-.robot.talking .mouth, .robot.hearing .mouth { animation: speak .16s ease-in-out infinite alternate; }
-.scan { animation: scan 3.2s ease-in-out infinite; }
-@keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
-@keyframes speak { from { transform: scaleY(.5); } to { transform: scaleY(1.5); } }
-@keyframes scan { 0% { transform: translateY(0); opacity: .2; } 50% { opacity: .7; } 100% { transform: translateY(340px); opacity: .15; } }
+.eye { transform-origin: center; transform-box: fill-box; animation: eyes 2.8s ease-in-out infinite; }
+.mouth { transform-origin: center; transform-box: fill-box; opacity: calc(0.45 + var(--level, 0)); }
+.robot.talking .eye, .robot.hearing .eye { animation: eyes-hot .2s ease-in-out infinite alternate; }
+.scan { animation: scan 3.6s ease-in-out infinite; }
+@keyframes eyes { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+@keyframes eyes-hot { from { opacity: .7; filter: brightness(1); } to { opacity: 1; filter: brightness(1.6); } }
+@keyframes scan { 0% { transform: translateY(0); opacity: .25; } 50% { opacity: .85; } 100% { transform: translateY(380px); opacity: .15; } }
 @keyframes float { 0%, 100% { transform: translateY(0) rotateX(8deg); } 50% { transform: translateY(-16px) rotateX(0deg); } }
 @keyframes drift { to { transform: translate3d(-80px, -90px, 0); } }
 .stage {
@@ -101,14 +101,37 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
   <section class="robot" id="robot" aria-label="Tête holographique">
     <div class="space"></div>
     <div class="holo">
-      <svg class="face" viewBox="0 0 400 480" role="img">
-        <ellipse cx="200" cy="250" rx="150" ry="180" fill="none" stroke="#7ee7ff" stroke-width="1.5" opacity="0.7"/>
-        <ellipse cx="200" cy="230" rx="92" ry="110" fill="none" stroke="#9ff" stroke-width="1"/>
-        <path d="M120 180 H280 M110 250 H290 M130 320 H270" stroke="#3ec6ff" stroke-width="1" opacity="0.8"/>
-        <g class="eye"><ellipse cx="160" cy="210" rx="22" ry="10" fill="none" stroke="#d8fbff" stroke-width="2"/></g>
-        <g class="eye"><ellipse cx="240" cy="210" rx="22" ry="10" fill="none" stroke="#d8fbff" stroke-width="2"/></g>
-        <path class="mouth" d="M160 300 Q200 318 240 300" fill="none" stroke="#7ee7ff" stroke-width="3"/>
-        <rect class="scan" x="70" y="80" width="260" height="8" fill="#7ee7ff" opacity="0.35"/>
+      <svg class="face" viewBox="0 0 400 520" role="img">
+        <defs>
+          <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff1b8"/>
+            <stop offset="0.45" stop-color="#e2b23a"/>
+            <stop offset="1" stop-color="#8a5a12"/>
+          </linearGradient>
+          <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff4d4d"/>
+            <stop offset="0.5" stop-color="#9d1218"/>
+            <stop offset="1" stop-color="#4a0608"/>
+          </linearGradient>
+          <linearGradient id="eye" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff6d0"/>
+            <stop offset="0.5" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#ffe08a"/>
+          </linearGradient>
+          <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path fill="url(#red)" stroke="#ffb24a" stroke-width="1.4" d="M200 28 L292 78 L338 168 L324 268 L286 392 L200 468 L114 392 L76 268 L62 168 L108 78 Z"/>
+        <path fill="url(#gold)" stroke="#ffe7a3" stroke-width="1.2" d="M200 78 L258 112 L286 196 L274 292 L236 378 L200 418 L164 378 L126 292 L114 196 L142 112 Z"/>
+        <path fill="none" stroke="#fff4cc" stroke-width="1.2" opacity="0.85" d="M200 78 L200 418"/>
+        <path fill="none" stroke="#7a120f" stroke-width="2" d="M142 112 L114 196 L126 292 M258 112 L286 196 L274 292"/>
+        <path class="eye" filter="url(#glow)" fill="url(#eye)" d="M132 214 L186 206 L184 226 L134 230 Z"/>
+        <path class="eye" filter="url(#glow)" fill="url(#eye)" d="M214 206 L268 214 L266 230 L216 226 Z"/>
+        <path class="mouth" fill="none" stroke="#ffe08a" stroke-width="2" filter="url(#glow)" d="M156 318 H244"/>
+        <path fill="none" stroke="#ffd56a" stroke-width="0.8" opacity="0.7" d="M150 150 H250 M138 250 H262 M156 340 H244"/>
+        <rect class="scan" x="96" y="70" width="208" height="3" fill="#ffe08a"/>
       </svg>
     </div>
     <p id="listen" class="hint">Micro en attente</p>
@@ -240,52 +263,65 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
     return i < 0 ? "" : text.slice(i + marker.length).trim();
   }
 
-  function parse(raw) {
-    var text = fold(raw);
-    if (!text) return { type: "empty" };
-    if (text.indexOf("economie") >= 0 || text.indexOf("mode eco") >= 0) return { type: "eco" };
-    if (text.indexOf("mode normal") >= 0 || text === "reprends") return { type: "normal" };
-    if (text.indexOf("optimis") >= 0) return { type: "optim" };
-    if (text.indexOf("prompt") >= 0) return { type: "prompt" };
-    if (text.indexOf("appelle") === 0) return { type: "call", who: after(text, "appelle") };
-    if (text.indexOf("telephone") >= 0) return { type: "phone" };
-    if (text.indexOf("whatsapp") >= 0) return { type: "whatsapp", text: after(text, "whatsapp") || "message" };
-    if (text.indexOf("texto") >= 0 || text.indexOf("sms") >= 0) {
-      return { type: "sms", text: after(text, "texto") || after(text, "sms") || "message" };
+  function has(text, pattern) { return pattern.test(text); }
+
+  function best(text, raw) {
+    var found = [];
+    function add(rank, cmd) { found.push({ rank: rank, cmd: cmd }); }
+    if (has(text, /econom/)) add(9, { type: "eco" });
+    if (has(text, /mode normal/) || text === "reprends") add(9, { type: "normal" });
+    if (has(text, /optimis/)) add(8, { type: "optim" });
+    if (has(text, /prompt/)) add(7, { type: "prompt" });
+    if (has(text, /whatsapp/)) add(9, { type: "whatsapp", text: after(text, "whatsapp") || "message" });
+    if (has(text, /texto|sms/)) add(9, { type: "sms", text: after(text, "texto") || after(text, "sms") || "message" });
+    if (has(text, /fichier/) && has(text, /envoie|envoi/)) add(9, { type: "send-file", name: after(text, "fichier") || "document-voiture.txt" });
+    if (has(text, /mail|courriel/)) add(8, { type: "email", text: after(text, "email") || after(text, "courriel") || after(text, "mail") || "message" });
+    if (has(text, /appelle/)) add(8, { type: "call", who: after(text, "appelle") || "contact" });
+    if (has(text, /telephone/)) add(7, { type: "phone" });
+    if (has(text, /reseau|social/)) add(7, { type: "social", text: after(text, "social") || text });
+    if (has(text, /signe|signature|paraphe/)) add(8, { type: "sign" });
+    if (has(text, /rempli/) || (has(text, /document/) && !has(text, /signe|signature/))) add(7, { type: "fill" });
+    if (has(text, /copie/)) add(7, { type: "copy", text: after(text, "copie") || raw });
+    if (has(text, /contact/)) add(7, { type: "contact", name: after(text, "contact") || "contact" });
+    if (has(text, /renseignement|mes info|profil/)) add(7, { type: "profile" });
+    if (text.indexOf("mon prenom est ") === 0) add(10, { type: "set", field: "prenom", value: after(text, "mon prenom est ") });
+    if (text.indexOf("je m appelle ") === 0) add(10, { type: "name", value: after(text, "je m appelle ") });
+    if (text.indexOf("mon nom est ") === 0) add(10, { type: "set", field: "nom", value: after(text, "mon nom est ") });
+    if (has(text, /date de naissance est /)) add(10, { type: "set", field: "naissance", value: after(text, "date de naissance est ") });
+    if (has(text, /telephone est /)) add(10, { type: "set", field: "telephone", value: after(text, "telephone est ") });
+    if (text.indexOf("mon email est ") === 0 || text.indexOf("mon courriel est ") === 0) {
+      add(10, { type: "set", field: "email", value: after(text, "mon email est ") || after(text, "mon courriel est ") });
     }
-    if (text.indexOf("fichier") >= 0 && (text.indexOf("envoie") >= 0 || text.indexOf("envoi") >= 0)) {
-      return { type: "send-file", name: after(text, "fichier") || "document-voiture.txt" };
-    }
-    if (text.indexOf("email") >= 0 || text.indexOf("courriel") >= 0) {
-      return { type: "email", text: after(text, "email") || after(text, "courriel") || "message" };
-    }
-    if (text.indexOf("reseau") >= 0 || text.indexOf("social") >= 0) {
-      return { type: "social", text: after(text, "social") || text };
-    }
-    if (text.indexOf("fichier") >= 0) return { type: "file", name: after(text, "fichier") };
-    if (text.indexOf("internet") >= 0 || text.indexOf("navigateur") >= 0 || text.indexOf("fenetre") >= 0) {
+    if (has(text, /adresse est /)) add(10, { type: "set", field: "adresse", value: after(text, "adresse est ") });
+    if (has(text, /fichier|document/)) add(6, { type: "file", name: after(text, "fichier") || after(text, "document") || "document-voiture.txt" });
+    if (has(text, /internet|navigateur|google|site|fenetre/)) {
       var address = "";
       if (text.indexOf("fenetre internet") >= 0) address = after(text, "fenetre internet");
       else if (text.indexOf("internet") >= 0) address = after(text, "internet");
       else if (text.indexOf("navigateur") >= 0) address = after(text, "navigateur");
-      return { type: "internet", address: address };
+      else if (text.indexOf("google") >= 0) address = after(text, "google");
+      add(8, { type: "internet", address: address });
     }
-    if (text.indexOf("signature") >= 0) return { type: "signature" };
-    if (text.indexOf("signe") >= 0) return { type: "sign" };
-    if (text.indexOf("rempli") >= 0 || text.indexOf("document") >= 0) return { type: "fill" };
-    if (text.indexOf("copie") >= 0) return { type: "copy", text: after(text, "copie") || text };
-    if (text.indexOf("contact") >= 0) return { type: "contact", name: after(text, "contact") };
-    if (text.indexOf("renseignement") >= 0 || text.indexOf("information") >= 0 || text === "profil") return { type: "profile" };
-    if (text.indexOf("mon prenom est ") === 0) return { type: "set", field: "prenom", value: after(text, "mon prenom est ") };
-    if (text.indexOf("je m appelle ") === 0) return { type: "name", value: after(text, "je m appelle ") };
-    if (text.indexOf("mon nom est ") === 0) return { type: "set", field: "nom", value: after(text, "mon nom est ") };
-    if (text.indexOf("date de naissance est ") >= 0) return { type: "set", field: "naissance", value: after(text, "date de naissance est ") };
-    if (text.indexOf("telephone est ") >= 0) return { type: "set", field: "telephone", value: after(text, "telephone est ") };
-    if (text.indexOf("mon email est ") === 0 || text.indexOf("mon courriel est ") === 0) {
-      return { type: "set", field: "email", value: after(text, "mon email est ") || after(text, "mon courriel est ") };
+    if (has(text, /ouvre|montre|affiche|lance/)) {
+      if (has(text, /fichier|document/)) add(8, { type: "file", name: after(text, "fichier") || "document-voiture.txt" });
+      else if (has(text, /tel/)) add(8, { type: "phone" });
+      else add(5, { type: "internet", address: after(text, "ouvre") || after(text, "montre") || after(text, "affiche") || "" });
     }
-    if (text.indexOf("adresse est ") >= 0) return { type: "set", field: "adresse", value: after(text, "adresse est ") };
-    return { type: "show", text: String(raw || "").trim() };
+    if (has(text, /envoie|envoi|message/) && !has(text, /whatsapp|texto|sms|fichier/)) {
+      add(4, { type: "email", text: raw });
+    }
+    if (!found.length) {
+      if (has(text, /fais|fait|veux|voudrais|peux/)) add(2, { type: "internet", address: raw });
+      else add(1, { type: "copy", text: raw });
+    }
+    found.sort(function (a, b) { return b.rank - a.rank; });
+    return found[0].cmd;
+  }
+
+  function parse(raw) {
+    var text = fold(raw);
+    if (!text) return { type: "empty" };
+    return best(text, String(raw || "").trim());
   }
 
   root.Voiture = root.Voiture || {};
@@ -295,6 +331,25 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
 
 (function (root) {
   var talking = false;
+  var listening = false;
+  var alive = false;
+  var rec = null;
+  var restartTimer = 0;
+  var backoff = 180;
+
+  function frenchVoice() {
+    if (!root.speechSynthesis || !root.speechSynthesis.getVoices) return null;
+    var voices = root.speechSynthesis.getVoices() || [];
+    var i;
+    var any = null;
+    for (i = 0; i < voices.length; i++) {
+      var lang = (voices[i].lang || "").toLowerCase();
+      if (lang.indexOf("fr") !== 0) continue;
+      any = voices[i];
+      if (voices[i].localService) return voices[i];
+    }
+    return any;
+  }
 
   function say(text, hooks) {
     hooks = hooks || {};
@@ -303,34 +358,86 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
       return;
     }
     var u = new root.SpeechSynthesisUtterance(text);
+    var voice = frenchVoice();
     u.lang = "fr-FR";
-    u.rate = hooks.eco ? 0.95 : 1;
-    u.volume = hooks.eco ? 0.7 : 1;
+    if (voice) u.voice = voice;
+    u.rate = hooks.eco ? 1 : 1.05;
+    u.volume = hooks.eco ? 0.75 : 1;
     talking = true;
     if (hooks.onstart) hooks.onstart();
-    u.onend = function () { talking = false; if (hooks.onend) hooks.onend(); };
-    u.onerror = function () { talking = false; if (hooks.onend) hooks.onend(); };
+    u.onend = function () {
+      talking = false;
+      if (hooks.onend) hooks.onend();
+      kick(80);
+    };
+    u.onerror = function () {
+      talking = false;
+      if (hooks.onend) hooks.onend();
+      kick(80);
+    };
     root.speechSynthesis.cancel();
     root.speechSynthesis.speak(u);
+  }
+
+  function kick(delay) {
+    if (!listening || alive || !rec) return;
+    root.clearTimeout(restartTimer);
+    restartTimer = root.setTimeout(function () {
+      if (!listening || alive) return;
+      try {
+        rec.start();
+      } catch (e) {
+        backoff = Math.min(1200, backoff * 2);
+        kick(backoff);
+      }
+    }, delay == null ? backoff : delay);
   }
 
   function listen(handlers) {
     var Ctor = root.SpeechRecognition || root.webkitSpeechRecognition;
     if (!Ctor) return { local: false, start: function () { handlers.onmissing(); } };
-    var rec = new Ctor();
+    rec = new Ctor();
     rec.lang = "fr-FR";
     rec.continuous = true;
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    var lastSent = "";
+    rec.onstart = function () { alive = true; backoff = 180; };
     rec.onresult = function (ev) {
-      var last = ev.results[ev.results.length - 1];
-      if (last && last[0] && last[0].transcript) handlers.onresult(last[0].transcript);
+      var i;
+      for (i = ev.resultIndex; i < ev.results.length; i++) {
+        var piece = ev.results[i][0] && ev.results[i][0].transcript;
+        if (!piece) continue;
+        if (!ev.results[i].isFinal && handlers.ready && !handlers.ready(piece)) continue;
+        if (piece === lastSent) continue;
+        lastSent = piece;
+        handlers.onresult(piece);
+      }
     };
-    rec.onerror = function (ev) { if (handlers.onerror) handlers.onerror(ev); };
-    rec.onend = function () { if (handlers.onend) handlers.onend(); };
+    rec.onerror = function (ev) {
+      var code = ev && ev.error ? ev.error : "";
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        listening = false;
+        if (handlers.onerror) handlers.onerror(ev);
+        return;
+      }
+      if (handlers.onerror) handlers.onerror(ev);
+      if (code === "network" || code === "audio-capture") backoff = Math.min(1200, backoff * 2);
+    };
+    rec.onend = function () {
+      alive = false;
+      if (!listening) return;
+      kick(codeDelay());
+    };
+    function codeDelay() { return backoff; }
     return {
       local: false,
-      start: function () { rec.start(); },
-      stop: function () { rec.onend = null; try { rec.stop(); } catch (e) { /* déjà arrêté */ } }
+      start: function () { listening = true; kick(0); },
+      stop: function () {
+        listening = false;
+        root.clearTimeout(restartTimer);
+        try { rec.stop(); } catch (e) { /* déjà arrêté */ }
+      }
     };
   }
 
@@ -398,6 +505,10 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
   var state = V.session.load();
   var engine = null;
   var drawing = false;
+  var lastHeard = "";
+  var lastHeardAt = 0;
+  var lastAction = "";
+  var lastActionAt = 0;
   var resumed = !!(state.lastText || state.profil.prenom || state.signature || state.outbox.length);
 
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
@@ -417,6 +528,20 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
       eco: state.eco,
       onend: function () { robot.classList.remove("talking"); }
     });
+  }
+  function enqueue(raw) {
+    var text = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!text) return;
+    var cmd = V.parse(text);
+    if (cmd.type === "empty") return;
+    var now = Date.now();
+    if (text === lastHeard && now - lastHeardAt < 900) return;
+    if (cmd.type === lastAction && now - lastActionAt < 1600) return;
+    lastHeard = text;
+    lastHeardAt = now;
+    lastAction = cmd.type;
+    lastActionAt = now;
+    handle(text);
   }
   function applyEco() {
     document.body.classList.toggle("eco", !!state.eco);
@@ -648,7 +773,7 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
     if (cmd.type === "internet") { showInternet(cmd.address); say("Fenêtre ouverte. Elle reste sur ton écran."); return; }
     if (cmd.type === "signature") { showSignature(); say("Trace ta signature une fois. Je la garderai."); return; }
     if (cmd.type === "sign") {
-      if (!state.signature) { showSignature(); say("Il me manque ta signature. Trace-la, je m'en occupe ensuite."); return; }
+      if (!state.signature) { showSignature(); say("Signature."); return; }
       showDoc(true);
       say("C'est signé.");
       return;
@@ -707,7 +832,11 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
 
   function startListen() {
     engine = V.speech.listen({
-      onresult: handle,
+      onresult: enqueue,
+      ready: function (text) {
+        var cmd = V.parse(text);
+        return cmd.type !== "empty" && cmd.type !== "copy";
+      },
       onmissing: function () {
         listenEl.textContent = "Ce navigateur n'écoute pas";
         say("Je parle, mais ce navigateur n'écoute pas. Ouvre le dossier dans Chrome ou Edge.");
@@ -722,13 +851,7 @@ header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72
         }
         listenEl.textContent = "J'écoute";
       },
-      onend: function () {
-        if (!engine || state.eco) return;
-        listenEl.textContent = "J'écoute";
-        window.setTimeout(function () {
-          try { engine.start(); } catch (e) { /* déjà démarré */ }
-        }, 300);
-      }
+      onend: function () { listenEl.textContent = "J'écoute"; }
     });
     V.speech.openMic(function (level) {
       robot.style.setProperty("--level", String(level));

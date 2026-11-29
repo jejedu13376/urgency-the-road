@@ -21,14 +21,37 @@
   <section class="robot" id="robot" aria-label="Tête holographique">
     <div class="space"></div>
     <div class="holo">
-      <svg class="face" viewBox="0 0 400 480" role="img">
-        <ellipse cx="200" cy="250" rx="150" ry="180" fill="none" stroke="#7ee7ff" stroke-width="1.5" opacity="0.7"/>
-        <ellipse cx="200" cy="230" rx="92" ry="110" fill="none" stroke="#9ff" stroke-width="1"/>
-        <path d="M120 180 H280 M110 250 H290 M130 320 H270" stroke="#3ec6ff" stroke-width="1" opacity="0.8"/>
-        <g class="eye"><ellipse cx="160" cy="210" rx="22" ry="10" fill="none" stroke="#d8fbff" stroke-width="2"/></g>
-        <g class="eye"><ellipse cx="240" cy="210" rx="22" ry="10" fill="none" stroke="#d8fbff" stroke-width="2"/></g>
-        <path class="mouth" d="M160 300 Q200 318 240 300" fill="none" stroke="#7ee7ff" stroke-width="3"/>
-        <rect class="scan" x="70" y="80" width="260" height="8" fill="#7ee7ff" opacity="0.35"/>
+      <svg class="face" viewBox="0 0 400 520" role="img">
+        <defs>
+          <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff1b8"/>
+            <stop offset="0.45" stop-color="#e2b23a"/>
+            <stop offset="1" stop-color="#8a5a12"/>
+          </linearGradient>
+          <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff4d4d"/>
+            <stop offset="0.5" stop-color="#9d1218"/>
+            <stop offset="1" stop-color="#4a0608"/>
+          </linearGradient>
+          <linearGradient id="eye" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff6d0"/>
+            <stop offset="0.5" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#ffe08a"/>
+          </linearGradient>
+          <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path fill="url(#red)" stroke="#ffb24a" stroke-width="1.4" d="M200 28 L292 78 L338 168 L324 268 L286 392 L200 468 L114 392 L76 268 L62 168 L108 78 Z"/>
+        <path fill="url(#gold)" stroke="#ffe7a3" stroke-width="1.2" d="M200 78 L258 112 L286 196 L274 292 L236 378 L200 418 L164 378 L126 292 L114 196 L142 112 Z"/>
+        <path fill="none" stroke="#fff4cc" stroke-width="1.2" opacity="0.85" d="M200 78 L200 418"/>
+        <path fill="none" stroke="#7a120f" stroke-width="2" d="M142 112 L114 196 L126 292 M258 112 L286 196 L274 292"/>
+        <path class="eye" filter="url(#glow)" fill="url(#eye)" d="M132 214 L186 206 L184 226 L134 230 Z"/>
+        <path class="eye" filter="url(#glow)" fill="url(#eye)" d="M214 206 L268 214 L266 230 L216 226 Z"/>
+        <path class="mouth" fill="none" stroke="#ffe08a" stroke-width="2" filter="url(#glow)" d="M156 318 H244"/>
+        <path fill="none" stroke="#ffd56a" stroke-width="0.8" opacity="0.7" d="M150 150 H250 M138 250 H262 M156 340 H244"/>
+        <rect class="scan" x="96" y="70" width="208" height="3" fill="#ffe08a"/>
       </svg>
     </div>
     <p id="listen" class="hint">Micro en attente</p>

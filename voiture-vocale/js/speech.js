@@ -1,5 +1,24 @@
 (function (root) {
   var talking = false;
+  var listening = false;
+  var alive = false;
+  var rec = null;
+  var restartTimer = 0;
+  var backoff = 180;
+
+  function frenchVoice() {
+    if (!root.speechSynthesis || !root.speechSynthesis.getVoices) return null;
+    var voices = root.speechSynthesis.getVoices() || [];
+    var i;
+    var any = null;
+    for (i = 0; i < voices.length; i++) {
+      var lang = (voices[i].lang || "").toLowerCase();
+      if (lang.indexOf("fr") !== 0) continue;
+      any = voices[i];
+      if (voices[i].localService) return voices[i];
+    }
+    return any;
+  }
 
   function say(text, hooks) {
     hooks = hooks || {};
@@ -8,34 +27,86 @@
       return;
     }
     var u = new root.SpeechSynthesisUtterance(text);
+    var voice = frenchVoice();
     u.lang = "fr-FR";
-    u.rate = hooks.eco ? 0.95 : 1;
-    u.volume = hooks.eco ? 0.7 : 1;
+    if (voice) u.voice = voice;
+    u.rate = hooks.eco ? 1 : 1.05;
+    u.volume = hooks.eco ? 0.75 : 1;
     talking = true;
     if (hooks.onstart) hooks.onstart();
-    u.onend = function () { talking = false; if (hooks.onend) hooks.onend(); };
-    u.onerror = function () { talking = false; if (hooks.onend) hooks.onend(); };
+    u.onend = function () {
+      talking = false;
+      if (hooks.onend) hooks.onend();
+      kick(80);
+    };
+    u.onerror = function () {
+      talking = false;
+      if (hooks.onend) hooks.onend();
+      kick(80);
+    };
     root.speechSynthesis.cancel();
     root.speechSynthesis.speak(u);
+  }
+
+  function kick(delay) {
+    if (!listening || alive || !rec) return;
+    root.clearTimeout(restartTimer);
+    restartTimer = root.setTimeout(function () {
+      if (!listening || alive) return;
+      try {
+        rec.start();
+      } catch (e) {
+        backoff = Math.min(1200, backoff * 2);
+        kick(backoff);
+      }
+    }, delay == null ? backoff : delay);
   }
 
   function listen(handlers) {
     var Ctor = root.SpeechRecognition || root.webkitSpeechRecognition;
     if (!Ctor) return { local: false, start: function () { handlers.onmissing(); } };
-    var rec = new Ctor();
+    rec = new Ctor();
     rec.lang = "fr-FR";
     rec.continuous = true;
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    var lastSent = "";
+    rec.onstart = function () { alive = true; backoff = 180; };
     rec.onresult = function (ev) {
-      var last = ev.results[ev.results.length - 1];
-      if (last && last[0] && last[0].transcript) handlers.onresult(last[0].transcript);
+      var i;
+      for (i = ev.resultIndex; i < ev.results.length; i++) {
+        var piece = ev.results[i][0] && ev.results[i][0].transcript;
+        if (!piece) continue;
+        if (!ev.results[i].isFinal && handlers.ready && !handlers.ready(piece)) continue;
+        if (piece === lastSent) continue;
+        lastSent = piece;
+        handlers.onresult(piece);
+      }
     };
-    rec.onerror = function (ev) { if (handlers.onerror) handlers.onerror(ev); };
-    rec.onend = function () { if (handlers.onend) handlers.onend(); };
+    rec.onerror = function (ev) {
+      var code = ev && ev.error ? ev.error : "";
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        listening = false;
+        if (handlers.onerror) handlers.onerror(ev);
+        return;
+      }
+      if (handlers.onerror) handlers.onerror(ev);
+      if (code === "network" || code === "audio-capture") backoff = Math.min(1200, backoff * 2);
+    };
+    rec.onend = function () {
+      alive = false;
+      if (!listening) return;
+      kick(codeDelay());
+    };
+    function codeDelay() { return backoff; }
     return {
       local: false,
-      start: function () { rec.start(); },
-      stop: function () { rec.onend = null; try { rec.stop(); } catch (e) { /* déjà arrêté */ } }
+      start: function () { listening = true; kick(0); },
+      stop: function () {
+        listening = false;
+        root.clearTimeout(restartTimer);
+        try { rec.stop(); } catch (e) { /* déjà arrêté */ }
+      }
     };
   }
 

@@ -13,52 +13,65 @@
     return i < 0 ? "" : text.slice(i + marker.length).trim();
   }
 
-  function parse(raw) {
-    var text = fold(raw);
-    if (!text) return { type: "empty" };
-    if (text.indexOf("economie") >= 0 || text.indexOf("mode eco") >= 0) return { type: "eco" };
-    if (text.indexOf("mode normal") >= 0 || text === "reprends") return { type: "normal" };
-    if (text.indexOf("optimis") >= 0) return { type: "optim" };
-    if (text.indexOf("prompt") >= 0) return { type: "prompt" };
-    if (text.indexOf("appelle") === 0) return { type: "call", who: after(text, "appelle") };
-    if (text.indexOf("telephone") >= 0) return { type: "phone" };
-    if (text.indexOf("whatsapp") >= 0) return { type: "whatsapp", text: after(text, "whatsapp") || "message" };
-    if (text.indexOf("texto") >= 0 || text.indexOf("sms") >= 0) {
-      return { type: "sms", text: after(text, "texto") || after(text, "sms") || "message" };
+  function has(text, pattern) { return pattern.test(text); }
+
+  function best(text, raw) {
+    var found = [];
+    function add(rank, cmd) { found.push({ rank: rank, cmd: cmd }); }
+    if (has(text, /econom/)) add(9, { type: "eco" });
+    if (has(text, /mode normal/) || text === "reprends") add(9, { type: "normal" });
+    if (has(text, /optimis/)) add(8, { type: "optim" });
+    if (has(text, /prompt/)) add(7, { type: "prompt" });
+    if (has(text, /whatsapp/)) add(9, { type: "whatsapp", text: after(text, "whatsapp") || "message" });
+    if (has(text, /texto|sms/)) add(9, { type: "sms", text: after(text, "texto") || after(text, "sms") || "message" });
+    if (has(text, /fichier/) && has(text, /envoie|envoi/)) add(9, { type: "send-file", name: after(text, "fichier") || "document-voiture.txt" });
+    if (has(text, /mail|courriel/)) add(8, { type: "email", text: after(text, "email") || after(text, "courriel") || after(text, "mail") || "message" });
+    if (has(text, /appelle/)) add(8, { type: "call", who: after(text, "appelle") || "contact" });
+    if (has(text, /telephone/)) add(7, { type: "phone" });
+    if (has(text, /reseau|social/)) add(7, { type: "social", text: after(text, "social") || text });
+    if (has(text, /signe|signature|paraphe/)) add(8, { type: "sign" });
+    if (has(text, /rempli/) || (has(text, /document/) && !has(text, /signe|signature/))) add(7, { type: "fill" });
+    if (has(text, /copie/)) add(7, { type: "copy", text: after(text, "copie") || raw });
+    if (has(text, /contact/)) add(7, { type: "contact", name: after(text, "contact") || "contact" });
+    if (has(text, /renseignement|mes info|profil/)) add(7, { type: "profile" });
+    if (text.indexOf("mon prenom est ") === 0) add(10, { type: "set", field: "prenom", value: after(text, "mon prenom est ") });
+    if (text.indexOf("je m appelle ") === 0) add(10, { type: "name", value: after(text, "je m appelle ") });
+    if (text.indexOf("mon nom est ") === 0) add(10, { type: "set", field: "nom", value: after(text, "mon nom est ") });
+    if (has(text, /date de naissance est /)) add(10, { type: "set", field: "naissance", value: after(text, "date de naissance est ") });
+    if (has(text, /telephone est /)) add(10, { type: "set", field: "telephone", value: after(text, "telephone est ") });
+    if (text.indexOf("mon email est ") === 0 || text.indexOf("mon courriel est ") === 0) {
+      add(10, { type: "set", field: "email", value: after(text, "mon email est ") || after(text, "mon courriel est ") });
     }
-    if (text.indexOf("fichier") >= 0 && (text.indexOf("envoie") >= 0 || text.indexOf("envoi") >= 0)) {
-      return { type: "send-file", name: after(text, "fichier") || "document-voiture.txt" };
-    }
-    if (text.indexOf("email") >= 0 || text.indexOf("courriel") >= 0) {
-      return { type: "email", text: after(text, "email") || after(text, "courriel") || "message" };
-    }
-    if (text.indexOf("reseau") >= 0 || text.indexOf("social") >= 0) {
-      return { type: "social", text: after(text, "social") || text };
-    }
-    if (text.indexOf("fichier") >= 0) return { type: "file", name: after(text, "fichier") };
-    if (text.indexOf("internet") >= 0 || text.indexOf("navigateur") >= 0 || text.indexOf("fenetre") >= 0) {
+    if (has(text, /adresse est /)) add(10, { type: "set", field: "adresse", value: after(text, "adresse est ") });
+    if (has(text, /fichier|document/)) add(6, { type: "file", name: after(text, "fichier") || after(text, "document") || "document-voiture.txt" });
+    if (has(text, /internet|navigateur|google|site|fenetre/)) {
       var address = "";
       if (text.indexOf("fenetre internet") >= 0) address = after(text, "fenetre internet");
       else if (text.indexOf("internet") >= 0) address = after(text, "internet");
       else if (text.indexOf("navigateur") >= 0) address = after(text, "navigateur");
-      return { type: "internet", address: address };
+      else if (text.indexOf("google") >= 0) address = after(text, "google");
+      add(8, { type: "internet", address: address });
     }
-    if (text.indexOf("signature") >= 0) return { type: "signature" };
-    if (text.indexOf("signe") >= 0) return { type: "sign" };
-    if (text.indexOf("rempli") >= 0 || text.indexOf("document") >= 0) return { type: "fill" };
-    if (text.indexOf("copie") >= 0) return { type: "copy", text: after(text, "copie") || text };
-    if (text.indexOf("contact") >= 0) return { type: "contact", name: after(text, "contact") };
-    if (text.indexOf("renseignement") >= 0 || text.indexOf("information") >= 0 || text === "profil") return { type: "profile" };
-    if (text.indexOf("mon prenom est ") === 0) return { type: "set", field: "prenom", value: after(text, "mon prenom est ") };
-    if (text.indexOf("je m appelle ") === 0) return { type: "name", value: after(text, "je m appelle ") };
-    if (text.indexOf("mon nom est ") === 0) return { type: "set", field: "nom", value: after(text, "mon nom est ") };
-    if (text.indexOf("date de naissance est ") >= 0) return { type: "set", field: "naissance", value: after(text, "date de naissance est ") };
-    if (text.indexOf("telephone est ") >= 0) return { type: "set", field: "telephone", value: after(text, "telephone est ") };
-    if (text.indexOf("mon email est ") === 0 || text.indexOf("mon courriel est ") === 0) {
-      return { type: "set", field: "email", value: after(text, "mon email est ") || after(text, "mon courriel est ") };
+    if (has(text, /ouvre|montre|affiche|lance/)) {
+      if (has(text, /fichier|document/)) add(8, { type: "file", name: after(text, "fichier") || "document-voiture.txt" });
+      else if (has(text, /tel/)) add(8, { type: "phone" });
+      else add(5, { type: "internet", address: after(text, "ouvre") || after(text, "montre") || after(text, "affiche") || "" });
     }
-    if (text.indexOf("adresse est ") >= 0) return { type: "set", field: "adresse", value: after(text, "adresse est ") };
-    return { type: "show", text: String(raw || "").trim() };
+    if (has(text, /envoie|envoi|message/) && !has(text, /whatsapp|texto|sms|fichier/)) {
+      add(4, { type: "email", text: raw });
+    }
+    if (!found.length) {
+      if (has(text, /fais|fait|veux|voudrais|peux/)) add(2, { type: "internet", address: raw });
+      else add(1, { type: "copy", text: raw });
+    }
+    found.sort(function (a, b) { return b.rank - a.rank; });
+    return found[0].cmd;
+  }
+
+  function parse(raw) {
+    var text = fold(raw);
+    if (!text) return { type: "empty" };
+    return best(text, String(raw || "").trim());
   }
 
   root.Voiture = root.Voiture || {};

@@ -31,15 +31,15 @@ header, footer, #start, .stage, button { pointer-events: auto; }
     radial-gradient(circle, rgba(180,230,255,.35) 0 1px, transparent 1.5px) 20px 40px / 120px 140px;
   animation: drift 36s linear infinite;
 }
-.holo { width: min(92vw, 720px); animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(80,200,255,.45)); }
+.holo { width: min(88vw, 640px); animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 22px rgba(255, 70, 50, .35)) drop-shadow(0 0 28px rgba(255, 196, 60, .35)); }
 .face { width: 100%; height: auto; }
-.eye { transform-origin: center; animation: blink 4.8s infinite; }
-.mouth { transform-origin: center; transform-box: fill-box; transform: scaleY(calc(0.55 + var(--level, 0) * 1.8)); }
-.robot.talking .mouth, .robot.hearing .mouth { animation: speak .16s ease-in-out infinite alternate; }
-.scan { animation: scan 3.2s ease-in-out infinite; }
-@keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
-@keyframes speak { from { transform: scaleY(.5); } to { transform: scaleY(1.5); } }
-@keyframes scan { 0% { transform: translateY(0); opacity: .2; } 50% { opacity: .7; } 100% { transform: translateY(340px); opacity: .15; } }
+.eye { transform-origin: center; transform-box: fill-box; animation: eyes 2.8s ease-in-out infinite; }
+.mouth { transform-origin: center; transform-box: fill-box; opacity: calc(0.45 + var(--level, 0)); }
+.robot.talking .eye, .robot.hearing .eye { animation: eyes-hot .2s ease-in-out infinite alternate; }
+.scan { animation: scan 3.6s ease-in-out infinite; }
+@keyframes eyes { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+@keyframes eyes-hot { from { opacity: .7; filter: brightness(1); } to { opacity: 1; filter: brightness(1.6); } }
+@keyframes scan { 0% { transform: translateY(0); opacity: .25; } 50% { opacity: .85; } 100% { transform: translateY(380px); opacity: .15; } }
 @keyframes float { 0%, 100% { transform: translateY(0) rotateX(8deg); } 50% { transform: translateY(-16px) rotateX(0deg); } }
 @keyframes drift { to { transform: translate3d(-80px, -90px, 0); } }
 .stage {
