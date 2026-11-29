@@ -1,2 +1,3 @@
 @echo off
-start "" "%~dp0Voiture-vocale.html"
+cd /d "%~dp0"
+start "" "%cd%\Voiture-vocale.html"
