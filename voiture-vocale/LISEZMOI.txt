@@ -5,7 +5,7 @@ Où il est enregistré
   Dépôt : urgency-the-road
 
 Pour l'essayer
-  Télécharge le zip, décompresse, double-clique sur Voiture-vocale.html
+  Télécharge le zip, décompresse, double-clique sur Lancer-voiture-vocale.bat
   Ouvre index.html dans Chrome ou Edge (double-clic).
   Le fichier unique, à télécharger tel quel : Voiture-vocale.html
   Double-clique sur Lancer-voiture-vocale.bat (Windows) ou Lancer-voiture-vocale.command (Mac) : le navigateur s'ouvre.
