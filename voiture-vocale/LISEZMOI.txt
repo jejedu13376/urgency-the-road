@@ -7,6 +7,7 @@ Où il est enregistré
 Pour l'essayer
   Ouvre index.html dans Chrome ou Edge (double-clic).
   Le fichier unique, à télécharger tel quel : Voiture-vocale.html
+  Double-clique sur Lancer-voiture-vocale.bat (Windows) ou Lancer-voiture-vocale.command (Mac) : le navigateur s'ouvre.
 
 Pour le modifier plus tard
   css/voiture.css — apparence et face
