@@ -25,15 +25,36 @@ h1 { margin: 0; font-size: 20px; }
 .cd { text-align: right; }
 .cd b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; color: var(--signal); }
 .cd span, .hint { color: var(--muted); font-size: 14px; }
-main { flex: 1; display: grid; grid-template-columns: 220px 1fr; gap: 12px; padding: 12px; min-height: 0; }
-.robot, .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; min-height: 0; }
-.robot { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
-.face { width: 160px; height: 160px; }
-.eye { transform-origin: center; animation: blink 4.5s infinite; }
-.mouth { transform-origin: center; transform-box: fill-box; transition: transform .12s linear; }
-.robot.talking .mouth { transform: scaleY(1.8); }
-@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
-.stage { padding: 16px; overflow: auto; }
+main { position: relative; z-index: 2; flex: 1; display: block; min-height: 0; padding: 12px; pointer-events: none; }
+header, footer, #start, .stage, button { pointer-events: auto; }
+.robot {
+  position: fixed; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #12324a 0%, #05070c 62%); overflow: hidden;
+}
+.space {
+  position: absolute; inset: -20%;
+  background:
+    radial-gradient(circle, rgba(126,231,255,.7) 0 1px, transparent 1.5px) 0 0 / 80px 90px,
+    radial-gradient(circle, rgba(180,230,255,.35) 0 1px, transparent 1.5px) 20px 40px / 120px 140px;
+  animation: drift 36s linear infinite;
+}
+.holo { width: min(92vw, 720px); animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(80,200,255,.45)); }
+.face { width: 100%; height: auto; }
+.eye { transform-origin: center; animation: blink 4.8s infinite; }
+.mouth { transform-origin: center; transform-box: fill-box; transform: scaleY(calc(0.55 + var(--level, 0) * 1.8)); }
+.robot.talking .mouth, .robot.hearing .mouth { animation: speak .16s ease-in-out infinite alternate; }
+.scan { animation: scan 3.2s ease-in-out infinite; }
+@keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
+@keyframes speak { from { transform: scaleY(.5); } to { transform: scaleY(1.5); } }
+@keyframes scan { 0% { transform: translateY(0); opacity: .2; } 50% { opacity: .7; } 100% { transform: translateY(340px); opacity: .15; } }
+@keyframes float { 0%, 100% { transform: translateY(0) rotateX(8deg); } 50% { transform: translateY(-16px) rotateX(0deg); } }
+@keyframes drift { to { transform: translate3d(-80px, -90px, 0); } }
+.stage {
+  position: absolute; right: 16px; bottom: 72px; width: min(440px, calc(100% - 32px));
+  max-height: 42vh; overflow: auto; padding: 16px; border-radius: 16px;
+  background: rgba(8, 16, 28, .72); border: 1px solid rgba(126,231,255,.35); color: #e9fbff;
+}
+#listen { position: absolute; bottom: 18px; left: 16px; z-index: 2; }
 h2 { margin: 0 0 8px; font-size: 22px; }
 p { margin: 0 0 10px; }
 label { display: block; font-size: 14px; color: var(--muted); margin-top: 8px; }
@@ -41,7 +62,7 @@ input {
   width: 100%; margin-top: 4px; padding: 10px 12px; border-radius: 10px;
   border: 1px solid var(--line); background: #101820; color: var(--ink); font: inherit;
 }
-canvas { width: 100%; height: 160px; background: #fff; border-radius: 10px; touch-action: none; cursor: crosshair; }
+.stage canvas { width: 100%; height: 160px; background: #fff; border-radius: 10px; touch-action: none; cursor: crosshair; }
 .doc { background: #f7f4ef; color: #101820; border-radius: 12px; padding: 16px; }
 .doc img { max-width: 220px; background: #fff; }
 .browser { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
@@ -55,11 +76,13 @@ button.ghost { background: transparent; color: var(--ink); border: 1px solid var
 ul { margin: 8px 0; padding-left: 18px; }
 .heard { font-weight: 700; }
 #start {
-  position: fixed; inset: 0; background: rgba(8, 12, 16, .92); display: flex;
-  align-items: center; justify-content: center; flex-direction: column; gap: 12px; text-align: center; padding: 24px;
+  position: fixed; z-index: 3; left: 0; right: 0; bottom: 64px; display: flex;
+  align-items: center; justify-content: center; flex-direction: column; gap: 8px; text-align: center; padding: 12px;
+  background: transparent;
 }
+.hello { font-size: 28px; text-shadow: 0 0 18px rgba(126,231,255,.8); }
 #start[hidden] { display: none; }
-@media (max-width: 720px) { main { grid-template-columns: 1fr; } .robot { min-height: 200px; } }
+header, footer { position: relative; z-index: 2; background: rgba(8, 12, 18, .72); }
 
 </style>
 </head>
@@ -75,15 +98,19 @@ ul { margin: 8px 0; padding-left: 18px; }
   </div>
 </header>
 <main>
-  <section class="robot" id="robot" aria-label="Visage du robot">
-    <svg class="face" viewBox="0 0 160 160" role="img">
-      <circle cx="80" cy="80" r="70" fill="#243140" stroke="#e07a3d" stroke-width="4"/>
-      <g class="eye"><ellipse cx="58" cy="70" rx="12" ry="14" fill="#f4f1ea"/></g>
-      <g class="eye"><ellipse cx="102" cy="70" rx="12" ry="14" fill="#f4f1ea"/></g>
-      <circle cx="58" cy="72" r="5" fill="#12181f"/>
-      <circle cx="102" cy="72" r="5" fill="#12181f"/>
-      <rect class="mouth" x="55" y="104" width="50" height="14" rx="7" fill="#e07a3d"/>
-    </svg>
+  <section class="robot" id="robot" aria-label="Tête holographique">
+    <div class="space"></div>
+    <div class="holo">
+      <svg class="face" viewBox="0 0 400 480" role="img">
+        <ellipse cx="200" cy="250" rx="150" ry="180" fill="none" stroke="#7ee7ff" stroke-width="1.5" opacity="0.7"/>
+        <ellipse cx="200" cy="230" rx="92" ry="110" fill="none" stroke="#9ff" stroke-width="1"/>
+        <path d="M120 180 H280 M110 250 H290 M130 320 H270" stroke="#3ec6ff" stroke-width="1" opacity="0.8"/>
+        <g class="eye"><ellipse cx="160" cy="210" rx="22" ry="10" fill="none" stroke="#d8fbff" stroke-width="2"/></g>
+        <g class="eye"><ellipse cx="240" cy="210" rx="22" ry="10" fill="none" stroke="#d8fbff" stroke-width="2"/></g>
+        <path class="mouth" d="M160 300 Q200 318 240 300" fill="none" stroke="#7ee7ff" stroke-width="3"/>
+        <rect class="scan" x="70" y="80" width="260" height="8" fill="#7ee7ff" opacity="0.35"/>
+      </svg>
+    </div>
     <p id="listen" class="hint">Micro en attente</p>
   </section>
   <section class="stage" id="stage" aria-live="polite"></section>
@@ -93,8 +120,7 @@ ul { margin: 8px 0; padding-left: 18px; }
   <div class="hint" id="opt-chip">Démarrage différé</div>
 </footer>
 <div id="start">
-  <h2>Écran de la voiture</h2>
-  <p>Un appui reprend la session, autorise le micro et la voix. Ensuite, les ordres s'affichent ici.</p>
+  <p class="hello">Bonjour. Je suis là. Parle-moi, je m'en occupe.</p>
   <button type="button" id="go">Démarrer</button>
 </div>
 <script>
@@ -295,21 +321,14 @@ ul { margin: 8px 0; padding-left: 18px; }
     rec.lang = "fr-FR";
     rec.continuous = true;
     rec.interimResults = false;
-    var local = false;
-    if ("processLocally" in rec) {
-      try {
-        rec.processLocally = true;
-        local = rec.processLocally === true;
-      } catch (e) { local = false; }
-    }
     rec.onresult = function (ev) {
       var last = ev.results[ev.results.length - 1];
       if (last && last[0] && last[0].transcript) handlers.onresult(last[0].transcript);
     };
-    rec.onerror = function () { if (handlers.onerror) handlers.onerror(); };
+    rec.onerror = function (ev) { if (handlers.onerror) handlers.onerror(ev); };
     rec.onend = function () { if (handlers.onend) handlers.onend(); };
     return {
-      local: local,
+      local: false,
       start: function () { rec.start(); },
       stop: function () { rec.onend = null; try { rec.stop(); } catch (e) { /* déjà arrêté */ } }
     };
@@ -332,8 +351,42 @@ ul { margin: 8px 0; padding-left: 18px; }
     img.src = dataUrl;
   }
 
+  function openMic(onlevel) {
+    var media = root.navigator && root.navigator.mediaDevices;
+    if (!media || !media.getUserMedia) return Promise.resolve(false);
+    return media.getUserMedia({ audio: true }).then(function (stream) {
+      var Ctx = root.AudioContext || root.webkitAudioContext;
+      if (!Ctx) return true;
+      var audio = new Ctx();
+      var source = audio.createMediaStreamSource(stream);
+      var meter = audio.createAnalyser();
+      meter.fftSize = 256;
+      source.connect(meter);
+      var data = new Uint8Array(meter.fftSize);
+      function tick() {
+        meter.getByteTimeDomainData(data);
+        var sum = 0;
+        var i;
+        for (i = 0; i < data.length; i++) {
+          var v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        onlevel(Math.min(1, Math.sqrt(sum / data.length) * 5));
+        root.requestAnimationFrame(tick);
+      }
+      tick();
+      return true;
+    }).catch(function () { return false; });
+  }
+
   root.Voiture = root.Voiture || {};
-  root.Voiture.speech = { say: say, listen: listen, compressDataUrl: compressDataUrl, isTalking: function () { return talking; } };
+  root.Voiture.speech = {
+    say: say,
+    listen: listen,
+    openMic: openMic,
+    compressDataUrl: compressDataUrl,
+    isTalking: function () { return talking; }
+  };
 })(typeof window !== "undefined" ? window : globalThis);
 
 (function () {
@@ -583,31 +636,31 @@ ul { margin: 8px 0; padding-left: 18px; }
     if (cmd.type === "phone" || cmd.type === "call") {
       if (cmd.type === "call" && cmd.who) pushOut("Appel", cmd.who);
       else showPhone();
-      say("Téléphone affiché sur l'écran.");
+      say(cmd.type === "call" && cmd.who ? "J'appelle " + cmd.who + ", ici, sur l'écran." : "Voici le téléphone. Je reste à l'écoute.");
       return;
     }
-    if (cmd.type === "whatsapp") { pushOut("WhatsApp", cmd.text); say("WhatsApp gardé en local, affiché sur l'écran."); return; }
-    if (cmd.type === "sms") { pushOut("Texto", cmd.text); say("Texto gardé en local, affiché sur l'écran."); return; }
-    if (cmd.type === "email") { pushOut("Email", cmd.text); say("Email gardé en local, affiché sur l'écran."); return; }
-    if (cmd.type === "social") { pushOut("Réseau social", cmd.text); say("Réseau social gardé en local, affiché sur l'écran."); return; }
-    if (cmd.type === "send-file") { pushOut("Fichier", cmd.name); say("Fichier joint dans la boîte locale."); return; }
-    if (cmd.type === "file") { showFile(cmd.name); say("Fichier ouvert sur l'écran."); return; }
-    if (cmd.type === "internet") { showInternet(cmd.address); say("Fenêtre affichée sur l'écran. Elle reste locale."); return; }
-    if (cmd.type === "signature") { showSignature(); say("Zone de signature à l'écran."); return; }
+    if (cmd.type === "whatsapp") { pushOut("WhatsApp", cmd.text); say("C'est noté. Le message WhatsApp est prêt, ici."); return; }
+    if (cmd.type === "sms") { pushOut("Texto", cmd.text); say("Texto enregistré. Je te le montre."); return; }
+    if (cmd.type === "email") { pushOut("Email", cmd.text); say("Email préparé. Il reste sur cet écran."); return; }
+    if (cmd.type === "social") { pushOut("Réseau social", cmd.text); say("Publication notée. Elle est à l'écran."); return; }
+    if (cmd.type === "send-file") { pushOut("Fichier", cmd.name); say("J'ajoute le fichier à l'envoi."); return; }
+    if (cmd.type === "file") { showFile(cmd.name); say("J'ouvre le fichier."); return; }
+    if (cmd.type === "internet") { showInternet(cmd.address); say("Fenêtre ouverte. Elle reste sur ton écran."); return; }
+    if (cmd.type === "signature") { showSignature(); say("Trace ta signature une fois. Je la garderai."); return; }
     if (cmd.type === "sign") {
-      if (!state.signature) { showSignature(); say("Trace ta signature une fois. Je la garde."); return; }
+      if (!state.signature) { showSignature(); say("Il me manque ta signature. Trace-la, je m'en occupe ensuite."); return; }
       showDoc(true);
-      say("Document signé et affiché sur l'écran.");
+      say("C'est signé.");
       return;
     }
-    if (cmd.type === "fill") { showDoc(false); say("Document rempli et affiché."); return; }
+    if (cmd.type === "fill") { showDoc(false); say("Document rempli avec tes renseignements."); return; }
     if (cmd.type === "copy") {
       state.copies.unshift(cmd.text);
       state.copies = state.copies.slice(0, 10);
       V.session.save(state);
       clear(stage); el("h2", "Copie", stage); el("p", cmd.text, stage); remember("copy");
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd.text).catch(function () {});
-      say("Copié et affiché sur l'écran.");
+      say("C'est copié.");
       return;
     }
     if (cmd.type === "contact") {
@@ -616,31 +669,40 @@ ul { margin: 8px 0; padding-left: 18px; }
       V.session.save(state);
       V.cache.preload(state);
       showPhone();
-      say("Contact enregistré sur cet appareil.");
+      say("Contact ajouté. Je te montre le téléphone.");
       return;
     }
-    if (cmd.type === "profile") { showProfil(); say("Renseignements à l'écran."); return; }
+    if (cmd.type === "profile") { showProfil(); say("Voici tes renseignements."); return; }
     if (cmd.type === "name") {
       var bits = cmd.value.split(" ");
       state.profil.prenom = bits.shift() || "";
       state.profil.nom = bits.join(" ");
       V.session.save(state);
       showProfil();
-      say("Nom enregistré.");
+      say("Enchanté. J'ai retenu ton nom.");
       return;
     }
     if (cmd.type === "set") {
       state.profil[cmd.field] = cmd.value;
       V.session.save(state);
       showProfil();
-      say("C'est enregistré.");
+      say("C'est enregistré. Je m'en souviendrai ici.");
       return;
     }
+    var folded = V.fold(cmd.text);
+    var line = "Je t'écoute. Tu peux me demander un message, un fichier, ou de signer.";
+    if (folded.indexOf("bonjour") >= 0 || folded.indexOf("salut") >= 0 || folded.indexOf("coucou") >= 0) {
+      line = "Bonjour. Je suis avec toi. Dis-moi ce que tu veux faire.";
+    } else if (folded.indexOf("merci") >= 0) {
+      line = "Avec plaisir. Je reste là.";
+    } else if (cmd.text) {
+      line = "D'accord. Je note : " + cmd.text;
+    }
     clear(stage);
-    el("h2", "À l'écran", stage);
-    el("p", cmd.text, stage);
+    el("h2", "Assistant", stage);
+    el("p", line, stage);
     remember("show");
-    say("C'est affiché sur l'écran.");
+    say(line);
   }
 
   function startListen() {
@@ -650,16 +712,32 @@ ul { margin: 8px 0; padding-left: 18px; }
         listenEl.textContent = "Ce navigateur n'écoute pas";
         say("Je parle, mais ce navigateur n'écoute pas. Ouvre le dossier dans Chrome ou Edge.");
       },
-      onerror: function () { listenEl.textContent = "Micro interrompu"; },
+      onerror: function (ev) {
+        var code = ev && ev.error ? ev.error : "";
+        if (code === "no-speech" || code === "aborted") return;
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          listenEl.textContent = "Micro bloqué. Autorise-le, puis recharge.";
+          engine = null;
+          return;
+        }
+        listenEl.textContent = "J'écoute";
+      },
       onend: function () {
         if (!engine || state.eco) return;
-        try { engine.start(); } catch (e) { /* déjà démarré */ }
+        listenEl.textContent = "J'écoute";
+        window.setTimeout(function () {
+          try { engine.start(); } catch (e) { /* déjà démarré */ }
+        }, 300);
       }
+    });
+    V.speech.openMic(function (level) {
+      robot.style.setProperty("--level", String(level));
+      robot.classList.toggle("hearing", level > 0.08);
     });
     if (!engine.start) return;
     try {
       engine.start();
-      listenEl.textContent = engine.local ? "J'écoute, en local" : "J'écoute";
+      listenEl.textContent = "J'écoute";
     } catch (e) {
       listenEl.textContent = "Micro refusé";
     }
@@ -672,7 +750,7 @@ ul { margin: 8px 0; padding-left: 18px; }
     V.cache.schedule(state, function () {
       document.getElementById("opt-chip").textContent = "Cache prêt, 0 requête réseau";
     });
-    say(resumed ? "Session reprise. Dis-moi ce que tu veux." : "Je suis là. Dis-moi ce que tu veux, je l'affiche sur l'écran.");
+    say(resumed ? "Me revoilà. Je t'écoute." : "Bonjour. Parle-moi normalement, je m'en occupe.");
     startListen();
   });
 })();

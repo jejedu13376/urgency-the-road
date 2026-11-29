@@ -245,31 +245,31 @@
     if (cmd.type === "phone" || cmd.type === "call") {
       if (cmd.type === "call" && cmd.who) pushOut("Appel", cmd.who);
       else showPhone();
-      say("Téléphone affiché sur l'écran.");
+      say(cmd.type === "call" && cmd.who ? "J'appelle " + cmd.who + ", ici, sur l'écran." : "Voici le téléphone. Je reste à l'écoute.");
       return;
     }
-    if (cmd.type === "whatsapp") { pushOut("WhatsApp", cmd.text); say("WhatsApp gardé en local, affiché sur l'écran."); return; }
-    if (cmd.type === "sms") { pushOut("Texto", cmd.text); say("Texto gardé en local, affiché sur l'écran."); return; }
-    if (cmd.type === "email") { pushOut("Email", cmd.text); say("Email gardé en local, affiché sur l'écran."); return; }
-    if (cmd.type === "social") { pushOut("Réseau social", cmd.text); say("Réseau social gardé en local, affiché sur l'écran."); return; }
-    if (cmd.type === "send-file") { pushOut("Fichier", cmd.name); say("Fichier joint dans la boîte locale."); return; }
-    if (cmd.type === "file") { showFile(cmd.name); say("Fichier ouvert sur l'écran."); return; }
-    if (cmd.type === "internet") { showInternet(cmd.address); say("Fenêtre affichée sur l'écran. Elle reste locale."); return; }
-    if (cmd.type === "signature") { showSignature(); say("Zone de signature à l'écran."); return; }
+    if (cmd.type === "whatsapp") { pushOut("WhatsApp", cmd.text); say("C'est noté. Le message WhatsApp est prêt, ici."); return; }
+    if (cmd.type === "sms") { pushOut("Texto", cmd.text); say("Texto enregistré. Je te le montre."); return; }
+    if (cmd.type === "email") { pushOut("Email", cmd.text); say("Email préparé. Il reste sur cet écran."); return; }
+    if (cmd.type === "social") { pushOut("Réseau social", cmd.text); say("Publication notée. Elle est à l'écran."); return; }
+    if (cmd.type === "send-file") { pushOut("Fichier", cmd.name); say("J'ajoute le fichier à l'envoi."); return; }
+    if (cmd.type === "file") { showFile(cmd.name); say("J'ouvre le fichier."); return; }
+    if (cmd.type === "internet") { showInternet(cmd.address); say("Fenêtre ouverte. Elle reste sur ton écran."); return; }
+    if (cmd.type === "signature") { showSignature(); say("Trace ta signature une fois. Je la garderai."); return; }
     if (cmd.type === "sign") {
-      if (!state.signature) { showSignature(); say("Trace ta signature une fois. Je la garde."); return; }
+      if (!state.signature) { showSignature(); say("Il me manque ta signature. Trace-la, je m'en occupe ensuite."); return; }
       showDoc(true);
-      say("Document signé et affiché sur l'écran.");
+      say("C'est signé.");
       return;
     }
-    if (cmd.type === "fill") { showDoc(false); say("Document rempli et affiché."); return; }
+    if (cmd.type === "fill") { showDoc(false); say("Document rempli avec tes renseignements."); return; }
     if (cmd.type === "copy") {
       state.copies.unshift(cmd.text);
       state.copies = state.copies.slice(0, 10);
       V.session.save(state);
       clear(stage); el("h2", "Copie", stage); el("p", cmd.text, stage); remember("copy");
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd.text).catch(function () {});
-      say("Copié et affiché sur l'écran.");
+      say("C'est copié.");
       return;
     }
     if (cmd.type === "contact") {
@@ -278,31 +278,40 @@
       V.session.save(state);
       V.cache.preload(state);
       showPhone();
-      say("Contact enregistré sur cet appareil.");
+      say("Contact ajouté. Je te montre le téléphone.");
       return;
     }
-    if (cmd.type === "profile") { showProfil(); say("Renseignements à l'écran."); return; }
+    if (cmd.type === "profile") { showProfil(); say("Voici tes renseignements."); return; }
     if (cmd.type === "name") {
       var bits = cmd.value.split(" ");
       state.profil.prenom = bits.shift() || "";
       state.profil.nom = bits.join(" ");
       V.session.save(state);
       showProfil();
-      say("Nom enregistré.");
+      say("Enchanté. J'ai retenu ton nom.");
       return;
     }
     if (cmd.type === "set") {
       state.profil[cmd.field] = cmd.value;
       V.session.save(state);
       showProfil();
-      say("C'est enregistré.");
+      say("C'est enregistré. Je m'en souviendrai ici.");
       return;
     }
+    var folded = V.fold(cmd.text);
+    var line = "Je t'écoute. Tu peux me demander un message, un fichier, ou de signer.";
+    if (folded.indexOf("bonjour") >= 0 || folded.indexOf("salut") >= 0 || folded.indexOf("coucou") >= 0) {
+      line = "Bonjour. Je suis avec toi. Dis-moi ce que tu veux faire.";
+    } else if (folded.indexOf("merci") >= 0) {
+      line = "Avec plaisir. Je reste là.";
+    } else if (cmd.text) {
+      line = "D'accord. Je note : " + cmd.text;
+    }
     clear(stage);
-    el("h2", "À l'écran", stage);
-    el("p", cmd.text, stage);
+    el("h2", "Assistant", stage);
+    el("p", line, stage);
     remember("show");
-    say("C'est affiché sur l'écran.");
+    say(line);
   }
 
   function startListen() {
@@ -312,16 +321,32 @@
         listenEl.textContent = "Ce navigateur n'écoute pas";
         say("Je parle, mais ce navigateur n'écoute pas. Ouvre le dossier dans Chrome ou Edge.");
       },
-      onerror: function () { listenEl.textContent = "Micro interrompu"; },
+      onerror: function (ev) {
+        var code = ev && ev.error ? ev.error : "";
+        if (code === "no-speech" || code === "aborted") return;
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          listenEl.textContent = "Micro bloqué. Autorise-le, puis recharge.";
+          engine = null;
+          return;
+        }
+        listenEl.textContent = "J'écoute";
+      },
       onend: function () {
         if (!engine || state.eco) return;
-        try { engine.start(); } catch (e) { /* déjà démarré */ }
+        listenEl.textContent = "J'écoute";
+        window.setTimeout(function () {
+          try { engine.start(); } catch (e) { /* déjà démarré */ }
+        }, 300);
       }
+    });
+    V.speech.openMic(function (level) {
+      robot.style.setProperty("--level", String(level));
+      robot.classList.toggle("hearing", level > 0.08);
     });
     if (!engine.start) return;
     try {
       engine.start();
-      listenEl.textContent = engine.local ? "J'écoute, en local" : "J'écoute";
+      listenEl.textContent = "J'écoute";
     } catch (e) {
       listenEl.textContent = "Micro refusé";
     }
@@ -334,7 +359,7 @@
     V.cache.schedule(state, function () {
       document.getElementById("opt-chip").textContent = "Cache prêt, 0 requête réseau";
     });
-    say(resumed ? "Session reprise. Dis-moi ce que tu veux." : "Je suis là. Dis-moi ce que tu veux, je l'affiche sur l'écran.");
+    say(resumed ? "Me revoilà. Je t'écoute." : "Bonjour. Parle-moi normalement, je m'en occupe.");
     startListen();
   });
 })();

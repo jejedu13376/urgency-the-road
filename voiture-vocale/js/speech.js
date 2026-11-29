@@ -26,21 +26,14 @@
     rec.lang = "fr-FR";
     rec.continuous = true;
     rec.interimResults = false;
-    var local = false;
-    if ("processLocally" in rec) {
-      try {
-        rec.processLocally = true;
-        local = rec.processLocally === true;
-      } catch (e) { local = false; }
-    }
     rec.onresult = function (ev) {
       var last = ev.results[ev.results.length - 1];
       if (last && last[0] && last[0].transcript) handlers.onresult(last[0].transcript);
     };
-    rec.onerror = function () { if (handlers.onerror) handlers.onerror(); };
+    rec.onerror = function (ev) { if (handlers.onerror) handlers.onerror(ev); };
     rec.onend = function () { if (handlers.onend) handlers.onend(); };
     return {
-      local: local,
+      local: false,
       start: function () { rec.start(); },
       stop: function () { rec.onend = null; try { rec.stop(); } catch (e) { /* déjà arrêté */ } }
     };
@@ -63,6 +56,40 @@
     img.src = dataUrl;
   }
 
+  function openMic(onlevel) {
+    var media = root.navigator && root.navigator.mediaDevices;
+    if (!media || !media.getUserMedia) return Promise.resolve(false);
+    return media.getUserMedia({ audio: true }).then(function (stream) {
+      var Ctx = root.AudioContext || root.webkitAudioContext;
+      if (!Ctx) return true;
+      var audio = new Ctx();
+      var source = audio.createMediaStreamSource(stream);
+      var meter = audio.createAnalyser();
+      meter.fftSize = 256;
+      source.connect(meter);
+      var data = new Uint8Array(meter.fftSize);
+      function tick() {
+        meter.getByteTimeDomainData(data);
+        var sum = 0;
+        var i;
+        for (i = 0; i < data.length; i++) {
+          var v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        onlevel(Math.min(1, Math.sqrt(sum / data.length) * 5));
+        root.requestAnimationFrame(tick);
+      }
+      tick();
+      return true;
+    }).catch(function () { return false; });
+  }
+
   root.Voiture = root.Voiture || {};
-  root.Voiture.speech = { say: say, listen: listen, compressDataUrl: compressDataUrl, isTalking: function () { return talking; } };
+  root.Voiture.speech = {
+    say: say,
+    listen: listen,
+    openMic: openMic,
+    compressDataUrl: compressDataUrl,
+    isTalking: function () { return talking; }
+  };
 })(typeof window !== "undefined" ? window : globalThis);
