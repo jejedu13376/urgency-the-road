@@ -5,6 +5,10 @@
   var rec = null;
   var restartTimer = 0;
   var backoff = 180;
+  var saying = "";
+  var held = [];
+  var handlersRef = null;
+  var watch = 0;
 
   function frenchVoice() {
     if (!root.speechSynthesis || !root.speechSynthesis.getVoices) return null;
@@ -20,32 +24,63 @@
     return any;
   }
 
+  function plain(value) {
+    return String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  function release() {
+    if (talking || !handlersRef || !held.length) return;
+    var text = held[held.length - 1];
+    held = [];
+    handlersRef.onresult(text);
+  }
+
   function say(text, hooks) {
     hooks = hooks || {};
     if (!root.speechSynthesis || typeof root.SpeechSynthesisUtterance !== "function") {
       if (hooks.onend) hooks.onend();
       return;
     }
-    var u = new root.SpeechSynthesisUtterance(text);
-    var voice = frenchVoice();
-    u.lang = "fr-FR";
-    if (voice) u.voice = voice;
-    u.rate = hooks.eco ? 1 : 1.05;
-    u.volume = hooks.eco ? 0.75 : 1;
-    talking = true;
-    if (hooks.onstart) hooks.onstart();
-    u.onend = function () {
+    var tries = 0;
+    var done = false;
+    saying = text;
+    function finish() {
+      if (done) return;
+      done = true;
       talking = false;
+      saying = "";
+      root.clearTimeout(watch);
       if (hooks.onend) hooks.onend();
-      kick(80);
-    };
-    u.onerror = function () {
-      talking = false;
-      if (hooks.onend) hooks.onend();
-      kick(80);
-    };
-    root.speechSynthesis.cancel();
-    root.speechSynthesis.speak(u);
+      if (!alive) kick(80);
+      release();
+    }
+    function attempt() {
+      var u = new root.SpeechSynthesisUtterance(text);
+      var voice = frenchVoice();
+      u.lang = "fr-FR";
+      if (voice) u.voice = voice;
+      u.rate = hooks.eco ? 1 : 1.05;
+      u.volume = hooks.eco ? 0.75 : 1;
+      talking = true;
+      if (tries === 0 && hooks.onstart) hooks.onstart();
+      u.onend = finish;
+      u.onerror = function (ev) {
+        var code = ev && ev.error ? ev.error : "";
+        if ((code === "interrupted" || code === "canceled") && tries < 2) {
+          tries += 1;
+          root.setTimeout(attempt, 50);
+          return;
+        }
+        finish();
+      };
+      try {
+        if (root.speechSynthesis.paused && root.speechSynthesis.resume) root.speechSynthesis.resume();
+      } catch (e) { /* déjà actif */ }
+      root.speechSynthesis.speak(u);
+    }
+    root.clearTimeout(watch);
+    watch = root.setTimeout(finish, Math.min(12000, 900 + String(text).length * 80));
+    attempt();
   }
 
   function kick(delay) {
@@ -72,6 +107,7 @@
     rec.maxAlternatives = 1;
     var lastSent = "";
     rec.onstart = function () { alive = true; backoff = 180; };
+    handlersRef = handlers;
     rec.onresult = function (ev) {
       var i;
       for (i = ev.resultIndex; i < ev.results.length; i++) {
@@ -79,7 +115,14 @@
         if (!piece) continue;
         if (!ev.results[i].isFinal && handlers.ready && !handlers.ready(piece)) continue;
         if (piece === lastSent) continue;
+        var heard = plain(piece);
+        var voice = plain(saying);
+        if (talking && voice && (heard === voice || voice.indexOf(heard) >= 0 || heard.indexOf(voice) >= 0)) continue;
         lastSent = piece;
+        if (talking) {
+          held.push(piece);
+          continue;
+        }
         handlers.onresult(piece);
       }
     };
@@ -95,7 +138,7 @@
     };
     rec.onend = function () {
       alive = false;
-      if (!listening) return;
+      if (!listening || talking) return;
       kick(codeDelay());
     };
     function codeDelay() { return backoff; }

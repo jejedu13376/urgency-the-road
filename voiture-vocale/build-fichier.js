@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const dir = __dirname;
 const css = fs.readFileSync(path.join(dir, "css/voiture.css"), "utf8");
-const order = ["session.js", "cache.js", "documents.js", "commands.js", "speech.js", "app.js"];
+const order = ["session.js", "cache.js", "documents.js", "commands.js", "speech.js", "dialogue.js", "app.js"];
 const js = order.map((name) => fs.readFileSync(path.join(dir, "js", name), "utf8")).join("\n");
 let html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
 html = html.replace('<link rel="stylesheet" href="css/voiture.css">', "<style>\n" + css + "\n</style>");

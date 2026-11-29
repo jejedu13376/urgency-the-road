@@ -39,7 +39,7 @@
     if (cmd.type === "empty") return;
     var now = Date.now();
     if (text === lastHeard && now - lastHeardAt < 900) return;
-    if (cmd.type === lastAction && now - lastActionAt < 1600) return;
+    if (cmd.type !== "copy" && cmd.type === lastAction && now - lastActionAt < 1600) return;
     lastHeard = text;
     lastHeardAt = now;
     lastAction = cmd.type;
@@ -283,6 +283,15 @@
     }
     if (cmd.type === "fill") { showDoc(false); say("Document rempli avec tes renseignements."); return; }
     if (cmd.type === "copy") {
+      if (V.fold(raw).indexOf("copie") < 0 && V.dialogue) {
+        var spoken = V.dialogue.reply(raw, V.fold, state);
+        clear(stage);
+        el("h2", V.dialogue.NAME, stage);
+        el("p", spoken, stage);
+        remember("talk");
+        say(spoken);
+        return;
+      }
       state.copies.unshift(cmd.text);
       state.copies = state.copies.slice(0, 10);
       V.session.save(state);
@@ -337,8 +346,7 @@
     engine = V.speech.listen({
       onresult: enqueue,
       ready: function (text) {
-        var cmd = V.parse(text);
-        return cmd.type !== "empty" && cmd.type !== "copy";
+        return V.parse(text).type !== "empty";
       },
       onmissing: function () {
         listenEl.textContent = "Ce navigateur n'écoute pas";
