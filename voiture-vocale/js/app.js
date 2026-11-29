@@ -3,6 +3,7 @@
   var stage = document.getElementById("stage");
   var heard = document.getElementById("heard");
   var robot = document.getElementById("robot");
+  var orb = document.getElementById("orb");
   var listenEl = document.getElementById("listen");
   var state = V.session.load();
   var engine = null;
@@ -367,6 +368,18 @@
       listenEl.textContent = "Micro refusé";
     }
   }
+
+  (function floatOrb() {
+    if (orb) {
+      var level = parseFloat(getComputedStyle(robot).getPropertyValue("--level")) || 0;
+      var t = Date.now() / 1000;
+      var bob = Math.sin(t * 1.35) * (state.eco ? 6 : 16);
+      var sway = Math.cos(t * 0.72) * (state.eco ? 4 : 12);
+      var pulse = 1 + level * 0.5 + (robot.classList.contains("talking") ? 0.14 : 0);
+      orb.style.transform = "translate(" + sway.toFixed(1) + "px," + bob.toFixed(1) + "px) scale(" + pulse.toFixed(3) + ")";
+    }
+    requestAnimationFrame(floatOrb);
+  })();
 
   applyEco();
   showOptim();

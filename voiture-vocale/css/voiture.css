@@ -47,6 +47,27 @@ header, footer, #start, .stage, button { pointer-events: auto; }
   max-height: 42vh; overflow: auto; padding: 16px; border-radius: 16px;
   background: rgba(8, 16, 28, .72); border: 1px solid rgba(126,231,255,.35); color: #e9fbff;
 }
+.orb {
+  position: absolute; left: 11%; bottom: 16%; width: 96px; height: 96px; z-index: 2;
+  pointer-events: none; will-change: transform;
+}
+.orb-core {
+  position: absolute; inset: 18%; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff6d0 0%, #e2b23a 40%, #9d1218 78%, #4a0608 100%);
+  box-shadow: 0 0 22px rgba(255, 186, 60, .75), 0 0 46px rgba(157, 18, 24, .45);
+  animation: orb-pulse 2.6s ease-in-out infinite;
+}
+.orb-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid rgba(255, 224, 138, .75);
+  box-shadow: inset 0 0 16px rgba(255, 196, 60, .35), 0 0 14px rgba(255, 80, 50, .35);
+  animation: orb-spin 9s linear infinite;
+}
+.robot.hearing .orb-core { animation-duration: .7s; }
+.robot.talking .orb-core { animation-duration: .32s; }
+body.eco .orb-core, body.eco .orb-ring { animation: none; }
+@keyframes orb-pulse { 0%, 100% { transform: scale(.9); } 50% { transform: scale(1.08); } }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
 #listen { position: absolute; bottom: 18px; left: 16px; z-index: 2; }
 h2 { margin: 0 0 8px; font-size: 22px; }
 p { margin: 0 0 10px; }
