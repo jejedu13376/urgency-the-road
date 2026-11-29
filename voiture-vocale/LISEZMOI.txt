@@ -1,0 +1,22 @@
+Voiture vocale — projet local
+
+Où il est enregistré
+  Dossier : voiture-vocale
+  Dépôt : urgency-the-road
+
+Pour l'essayer
+  Ouvre index.html dans Chrome ou Edge (double-clic).
+  Le fichier unique, à télécharger tel quel : Voiture-vocale.html
+
+Pour le modifier plus tard
+  css/voiture.css — apparence et face
+  js/commands.js — ordres oraux
+  js/speech.js — voix
+  js/documents.js — documents
+  js/session.js — sauvegarde sur l'ordinateur
+  js/cache.js — contacts et messages
+  js/app.js — écran
+  Puis : node build-fichier.js
+  Cela régénère Voiture-vocale.html
+
+Aucune clé, aucun serveur. Les renseignements restent dans le navigateur de cet ordinateur.

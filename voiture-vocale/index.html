@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voiture vocale</title>
+<link rel="stylesheet" href="css/voiture.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Voiture vocale</h1>
+    <div class="hint">Projet local, sans clé, sans serveur</div>
+  </div>
+  <div class="cd">
+    <b id="cd">15:00</b>
+    <span id="cd-label">Création en cours</span>
+  </div>
+</header>
+<main>
+  <section class="robot" id="robot" aria-label="Visage du robot">
+    <svg class="face" viewBox="0 0 160 160" role="img">
+      <circle cx="80" cy="80" r="70" fill="#243140" stroke="#e07a3d" stroke-width="4"/>
+      <g class="eye"><ellipse cx="58" cy="70" rx="12" ry="14" fill="#f4f1ea"/></g>
+      <g class="eye"><ellipse cx="102" cy="70" rx="12" ry="14" fill="#f4f1ea"/></g>
+      <circle cx="58" cy="72" r="5" fill="#12181f"/>
+      <circle cx="102" cy="72" r="5" fill="#12181f"/>
+      <rect class="mouth" x="55" y="104" width="50" height="14" rx="7" fill="#e07a3d"/>
+    </svg>
+    <p id="listen" class="hint">Micro en attente</p>
+  </section>
+  <section class="stage" id="stage" aria-live="polite"></section>
+</main>
+<footer>
+  <div>À l'écran : <span class="heard" id="heard">—</span></div>
+  <div class="hint" id="opt-chip">Démarrage différé</div>
+</footer>
+<div id="start">
+  <h2>Écran de la voiture</h2>
+  <p>Un appui reprend la session, autorise le micro et la voix. Ensuite, les ordres s'affichent ici.</p>
+  <button type="button" id="go">Démarrer</button>
+</div>
+<script src="js/session.js"></script>
+<script src="js/cache.js"></script>
+<script src="js/documents.js"></script>
+<script src="js/commands.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
